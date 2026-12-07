@@ -50,6 +50,10 @@ runs:
         git add ${{ inputs.output_dir }}
 
         if [[ "${{ inputs.bootstrap }}" == "true" ]]; then
+          if git tag --list "${{ inputs.client_name }}/*" | grep -q . && git diff --cached --quiet; then
+            echo "${{ inputs.client_name }} already released and unchanged, nothing to bootstrap"
+            exit 0
+          fi
           echo "Bootstrapping ${{ inputs.client_name }} from version $VERSION"
           git commit --allow-empty -m "feat: initial auto-generate ${{ inputs.client_name }}"
           exit 0
